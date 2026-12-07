@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/hacs/integration"><img src="https://img.shields.io/badge/HACS-custom-41BDF5?style=flat-square&logo=home-assistant&logoColor=white" alt="HACS custom repository"></a>
+  <a href="https://github.com/hacs/integration"><img src="https://img.shields.io/badge/HACS-Default-41BDF5?style=flat-square&logo=home-assistant&logoColor=white" alt="HACS default repository"></a>
   <a href="https://github.com/ClaraVnk/terrier-ha/releases"><img src="https://img.shields.io/github/v/release/ClaraVnk/terrier-ha?style=flat-square&color=41BDF5&display_name=tag&sort=semver" alt="Latest release"></a>
   <a href="https://github.com/ClaraVnk/terrier-ha/actions"><img src="https://img.shields.io/github/actions/workflow/status/ClaraVnk/terrier-ha/validate.yml?style=flat-square&label=checks" alt="Checks"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue?style=flat-square" alt="License: Apache 2.0"></a>
@@ -74,7 +74,7 @@ This integration is how Home Assistant talks to it.
   <img src="docs/schedule.png" alt="The rabbit's settings as entities: morning weather, alarm, night mode, personality" width="290">
 </p>
 <p align="center">
-  <img src="docs/integration.png" alt="The integration page: one bridge, one device, 53 entities" width="500">
+  <img src="docs/integration.png" alt="The integration page: one bridge, one device and its entities" width="500">
   <img src="docs/config-flow.png" alt="The setup dialog asking for a warren address and an API token" width="350">
 </p>
 
@@ -137,7 +137,7 @@ This integration is how Home Assistant talks to it.
   <img src="docs/entities.svg" alt="One rabbit becomes one device, 8 sensors, 30 switches, 16 times, 10 selects, 6 numbers, a light, 4 buttons, a binary sensor and 24 services." width="860">
 </p>
 
-<sub>Most of the schedule entities ship disabled — enable the ones you want from the device page, rather than meeting thirty-seven at once.</sub>
+<sub>Most of the schedule entities ship disabled — enable the ones you want from the device page, rather than meeting thirty-three at once.</sub>
 
 <sub>That is a Nabaztag:tag. A v1, a Karotz or a TagTagTag gets only what its kind can do (the warren says which, since 0.6.1): a v1 has no volume, no microphone, no RFID, so no entity pretends otherwise.</sub>
 
@@ -149,10 +149,11 @@ This integration is how Home Assistant talks to it.
 
 **Through HACS** (recommended)
 
-1. HACS → ⋮ → **Custom repositories**
-2. Repository: `https://github.com/ClaraVnk/terrier-ha` — Category: **Integration**
-3. Install **Le Terrier (Nabaztag)**, then restart Home Assistant.
-4. **Settings → Devices & services → Add integration → Le Terrier**
+It is in the HACS default repositories: no custom repository to add.
+
+1. HACS → search for **Le Terrier (Nabaztag)**
+2. Install it, then restart Home Assistant.
+3. **Settings → Devices & services → Add integration → Le Terrier**
 
 **By hand**
 
@@ -263,7 +264,7 @@ data: { value: "{{ states('sensor.parcels_in_transit') | int }}" }
 Turning the morning weather on at 07:30 is the half of a rabbit an
 automation most wants to reach, and until v0.2.0 it needed a browser. Most
 of those entities ship disabled — enable the ones you want from the device
-page, rather than meeting thirty-seven at once.
+page, rather than meeting thirty-three at once.
 
 #### Why the nose has three states
 
@@ -296,7 +297,7 @@ explain *why* it went away are exactly what you want at that moment. The
 
 | | |
 |---|---|
-| [**ClaraVnk/nabaztag**](https://github.com/ClaraVnk/nabaztag) | The Home Assistant **add-on** (a fully local Violet server) and **Naboot**, the signed custom firmware |
+| [**ClaraVnk/nabaztag**](https://github.com/ClaraVnk/nabaztag) | The Home Assistant **add-on** (a fully local Violet server), **Naboot**, the signed custom firmware, **Terrier OS** for the Karotz, and Karotz and v1 support |
 | [**Le Terrier**](https://terrier.cyberloutre.fr) | The hosted warren — weather, alarm, air quality, podcasts, mail between rabbits |
 
 Le Terrier's code is private and runs only on its own server, so this
