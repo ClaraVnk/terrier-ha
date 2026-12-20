@@ -328,6 +328,14 @@
       "briefing_hour": {
         "name": "Morning briefing"
       }
+    },
+    "update": {
+      "firmware": {
+        "name": "Firmware"
+      },
+      "terrier_os": {
+        "name": "Terrier OS"
+      }
     }
   },
   "services": {

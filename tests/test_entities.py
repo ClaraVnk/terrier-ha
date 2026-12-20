@@ -20,6 +20,7 @@ from custom_components.terrier import (
     select,
     sensor,
     switch,
+    update,
 )
 from custom_components.terrier.const import COLOURS
 
@@ -157,3 +158,53 @@ def test_a_rabbit_gets_only_what_its_kind_can_do():
 def test_an_older_terrier_that_says_nothing_offers_everything():
     _, added = _setup(select, {A: _rabbit()})
     assert f"{A}_nose" in {e.unique_id for e in added}
+
+
+# --- updates (a user, 2026-12-20: « pouvoir la faire depuis HA ») ----------
+def _fw(**extra):
+    return {
+        "updatable": True,
+        "version": "1.2.1.0",
+        "os": None,
+        "offer": {"ok": True, "name": "1.2.2.0", "label": "Naboot 1.2.2.0"},
+        **extra,
+    }
+
+
+def test_an_update_shows_with_its_versions():
+    _, added = _setup(update, {A: _rabbit(firmware=_fw()), B: _rabbit(firmware=None)})
+    assert [e.unique_id for e in added] == [f"{A}_firmware"]
+    fw = added[0]
+    assert (fw.installed_version, fw.latest_version) == ("1.2.1.0", "1.2.2.0")
+    assert fw.release_url == f"https://example.com/rabbit/{A}"
+
+
+def test_up_to_date_when_nothing_is_offered():
+    _, added = _setup(update, {A: _rabbit(firmware=_fw(offer={"ok": False}))})
+    assert added[0].latest_version == added[0].installed_version
+
+
+def test_the_install_button_needs_the_tokens_update_box():
+    entry, added = _setup(update, {A: _rabbit(firmware=_fw())})
+    assert not added[0].supported_features
+    entry.runtime_data.acts = ["read", "update"]
+    assert added[0].supported_features == update.UpdateEntityFeature.INSTALL
+
+
+def test_a_karotz_has_its_system_apart():
+    _, added = _setup(update, {A: _rabbit(firmware=_fw(os="1.0.1", os_offer="1.0.2"))})
+    os_ = next(e for e in added if e.unique_id == f"{A}_terrier_os")
+    assert (os_.installed_version, os_.latest_version) == ("1.0.1", "1.0.2")
+
+
+def test_installing_presses_the_terriers_button():
+    pressed = []
+
+    async def press(mac):
+        pressed.append(mac)
+        return {"ok": True}
+
+    entry, added = _setup(update, {A: _rabbit(firmware=_fw())})
+    entry.runtime_data.client.update = press
+    asyncio.run(added[0].async_install(None, False))
+    assert pressed == [A]

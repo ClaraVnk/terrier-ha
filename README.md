@@ -124,6 +124,12 @@ This integration is how Home Assistant talks to it.
 - 🧠 **A mind of its own (beta)** — Home Assistant's own AI decides whether
   something in the house is worth saying, only to someone in the rabbit's
   room; your home never leaves Home Assistant ([below](#-the-rabbits-mind-beta))
+- ⬆️ **Its updates where Home Assistant shows them** — the firmware (and
+  Terrier OS on a Karotz) as update entities, installed version and the one
+  the Terrier offers. The *Install* button appears only with a token limited
+  to the rabbit whose **install its updates** box is ticked on the
+  Integration page (never ticked by default); otherwise the update links to
+  the rabbit's page
 - 📊 **Diagnostics that explain a flaky rabbit** — availability, disconnects,
   session length, round-trip time
 
