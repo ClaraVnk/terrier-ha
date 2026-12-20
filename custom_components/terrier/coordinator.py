@@ -45,6 +45,9 @@ class TerrierCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
         # Per rabbit: the slow half (diagnostics, mood, mail) and when it was
         # last fetched, on the monotonic clock.
         self._slow: dict[str, dict[str, Any]] = {}
+        # What the token may do (/api/token), asked once: "update" puts the
+        # install button on update.py's entities. None until known.
+        self.acts: list[str] | None = None
         self._slow_at: dict[str, float] = {}
 
     def _slow_due(self, mac: str, config: dict[str, Any], now: float) -> bool:
@@ -73,6 +76,14 @@ class TerrierCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
                 slow["mood"] = {"enabled": False}
         else:
             slow["mood"] = {"enabled": False}
+        # What the Terrier would send it (update.py). A token without the
+        # right to read it simply shows no update entity.
+        try:
+            slow["firmware"] = await self.client.firmware(mac)
+        except TerrierAuthError:
+            raise
+        except TerrierError:
+            slow["firmware"] = None
         try:
             slow["mail"] = await self.client.mail(mac)
         except TerrierAuthError:
@@ -88,6 +99,14 @@ class TerrierCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
             raise ConfigEntryAuthFailed(str(err)) from err
         except TerrierError as err:
             raise UpdateFailed(str(err)) from err
+
+        if self.acts is None:
+            try:
+                self.acts = await self.client.token_acts()
+            except TerrierAuthError as err:
+                raise ConfigEntryAuthFailed(str(err)) from err
+            except TerrierError:
+                self.acts = []
 
         rows = {r["mac"]: r for r in listing if isinstance(r.get("mac"), str)}
         now = time.monotonic()

@@ -166,6 +166,26 @@ class TerrierClient:
     async def rabbit(self, mac: str) -> dict[str, Any]:
         return await self._dict("GET", f"/api/rabbits/{mac}")
 
+    async def token_acts(self) -> list[str]:
+        """What this token may do (the Terrier's /api/token). An older
+        Terrier has no such answer: nothing more than before is offered."""
+        body = await self._dict("GET", "/api/token")
+        acts = body.get("acts")
+        return [a for a in acts if isinstance(a, str)] if isinstance(acts, list) else []
+
+    async def firmware(self, mac: str) -> dict[str, Any]:
+        return await self._dict("GET", f"/api/rabbits/{mac}/firmware")
+
+    async def update(self, mac: str) -> dict[str, Any]:
+        return await self._dict(
+            "POST", f"/api/rabbits/{mac}/update", {}, timeout=LONG_TIMEOUT
+        )
+
+    async def os_update(self, mac: str) -> dict[str, Any]:
+        return await self._dict(
+            "POST", f"/api/rabbits/{mac}/os-update", {}, timeout=LONG_TIMEOUT
+        )
+
     async def mood(self, mac: str) -> dict[str, Any]:
         return await self._dict("GET", f"/api/rabbits/{mac}/mood")
 

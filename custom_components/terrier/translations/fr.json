@@ -328,6 +328,14 @@
       "briefing_hour": {
         "name": "Briefing du matin"
       }
+    },
+    "update": {
+      "firmware": {
+        "name": "Micrologiciel"
+      },
+      "terrier_os": {
+        "name": "Terrier OS"
+      }
     }
   },
   "services": {

@@ -246,6 +246,14 @@
       "briefing_hour": {
         "default": "mdi:weather-sunset-up"
       }
+    },
+    "update": {
+      "firmware": {
+        "default": "mdi:update"
+      },
+      "terrier_os": {
+        "default": "mdi:package-up"
+      }
     }
   },
   "services": {

@@ -145,6 +145,10 @@ class EntityCategory(enum.StrEnum):
     DIAGNOSTIC = "diagnostic"
 
 
+class UpdateEntityFeature(enum.IntFlag):
+    INSTALL = 1
+
+
 def format_mac(mac: str) -> str:
     mac = mac.replace(":", "").replace("-", "").lower()
     return ":".join(mac[i : i + 2] for i in range(0, 12, 2))
@@ -203,6 +207,11 @@ def install() -> None:
             f"homeassistant.components.{platform}",
             **{f"{platform.capitalize()}EntityDescription": EntityDescription},
         )
+    _module(
+        "homeassistant.components.update",
+        UpdateEntity=_Base,
+        UpdateEntityFeature=UpdateEntityFeature,
+    )
     for name in (
         "homeassistant.config_entries",
         "homeassistant.components.binary_sensor",

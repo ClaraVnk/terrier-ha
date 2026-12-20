@@ -62,6 +62,13 @@ class FakeClient:
         self.calls.append(("mail", mac))
         return {"handle": "h", "waiting": []}
 
+    async def firmware(self, mac):
+        self.calls.append(("firmware", mac))
+        return {"updatable": False}
+
+    async def token_acts(self):
+        return ["read"]
+
 
 def _coordinator(client):
     return coordinator.TerrierCoordinator(None, None, client)
@@ -169,3 +176,12 @@ def test_a_rabbit_back_in_time_keeps_its_device():
     coordinator.stale_devices(devices, set(), missing, 0.0, 600)
     coordinator.stale_devices(devices, {B}, missing, 300.0, 600)
     assert coordinator.stale_devices(devices, set(), missing, 700.0, 600) == []
+
+
+def test_what_the_token_may_do_is_asked_once():
+    # update.py's install button: the token's "update" box (2026-12-20).
+    client = FakeClient()
+    c = _coordinator(client)
+    _poll(c)
+    assert c.acts == ["read"]
+    assert ("firmware", A) in client.calls
