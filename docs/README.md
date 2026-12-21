@@ -10,14 +10,15 @@ these pictures are in a public README.
 | `device.png` | the rabbit's device page: controls, sensors, and the link back to its warren |
 | `dashboard.png` | a dashboard somebody would actually put on a wall tablet |
 | `schedule.png` | the settings as entities — the morning weather, the alarm, night mode, personality |
-| `integration.png` | one bridge, one device, 53 entities |
+| `integration.png` | one bridge, one device and its entities |
 | `config-flow.png` | the setup dialog asking for a warren address and a token |
 
 ## How they were taken
 
 Neither the Home Assistant nor the browser is installed anywhere permanent:
-both are containers on a build machine, so this is repeatable by anyone with
-a warren and a token.
+both are containers on a build machine. The Playwright script that drove the
+browser (`shots.py` below) was never committed, so this is an outline of the
+method, not something to run as is.
 
 ```sh
 podman network create shots

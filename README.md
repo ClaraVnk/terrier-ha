@@ -129,7 +129,10 @@ This integration is how Home Assistant talks to it.
   the Terrier offers. The *Install* button appears only with a token limited
   to the rabbit whose **install its updates** box is ticked on the
   Integration page (never ticked by default); otherwise the update links to
-  the rabbit's page
+  the rabbit's page. The box is chosen when the token is made: to add it,
+  make a new limited token with it ticked and revoke the old one; Home
+  Assistant asks for the new token and reloads with its rights. A full
+  token never installs updates
 - 📊 **Diagnostics that explain a flaky rabbit** — availability, disconnects,
   session length, round-trip time
 
@@ -140,7 +143,7 @@ This integration is how Home Assistant talks to it.
 ### 🗺️ What one rabbit becomes
 
 <p align="center">
-  <img src="docs/entities.svg" alt="One rabbit becomes one device, 8 sensors, 30 switches, 16 times, 10 selects, 6 numbers, a light, 4 buttons, a binary sensor and 24 services." width="860">
+  <img src="docs/entities.svg" alt="One rabbit becomes one device, 8 sensors, 30 switches, 16 times, 10 selects, 6 numbers, a light, 4 buttons, a binary sensor, up to 2 updates and 24 services." width="860">
 </p>
 
 <sub>Most of the schedule entities ship disabled — enable the ones you want from the device page, rather than meeting thirty-three at once.</sub>
@@ -318,6 +321,8 @@ Issues and pull requests are welcome, especially from anybody with a rabbit
 and a network that misbehaves — that is where the interesting bugs live. If
 you are reporting one, the **diagnostics** sensors are the useful thing to
 include.
+
+How to run the checks, the contract test and a release: [RUNBOOK.md](RUNBOOK.md).
 
 ### 📄 Licence
 
