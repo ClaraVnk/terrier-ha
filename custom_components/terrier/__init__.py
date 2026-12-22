@@ -9,7 +9,10 @@ add-on of ClaraVnk/nabaztag is the other way, and this does not talk to it.
 
 from __future__ import annotations
 
-import time
+# Imported under an alias: this package ships a ``time`` platform module, and
+# importing it rebinds the ``time`` attribute of the package (i.e. this module's
+# globals) to the platform module, shadowing the standard library.
+import time as _monotonic_clock
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
@@ -76,7 +79,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: TerrierConfigEntry) -> b
             dr.async_entries_for_config_entry(registry, entry.entry_id),
             coordinator.data,
             missing_since,
-            time.monotonic(),
+            _monotonic_clock.monotonic(),
             SLOW_INTERVAL.total_seconds() * 2,
         ):
             registry.async_update_device(
