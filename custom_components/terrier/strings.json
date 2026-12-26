@@ -174,6 +174,12 @@
       "rtt": {
         "name": "Round trip"
       },
+      "ear_left": {
+        "name": "Left ear"
+      },
+      "ear_right": {
+        "name": "Right ear"
+      },
       "last_seen": {
         "name": "Last seen"
       },

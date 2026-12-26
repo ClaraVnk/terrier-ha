@@ -89,6 +89,12 @@
       "rtt": {
         "default": "mdi:swap-horizontal"
       },
+      "ear_left": {
+        "default": "mdi:rabbit"
+      },
+      "ear_right": {
+        "default": "mdi:rabbit"
+      },
       "last_seen": {
         "default": "mdi:clock-outline"
       },

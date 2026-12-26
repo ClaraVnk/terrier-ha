@@ -208,3 +208,23 @@ def test_installing_presses_the_terriers_button():
     entry.runtime_data.client.update = press
     asyncio.run(added[0].async_install(None, False))
     assert pressed == [A]
+
+
+def test_the_ears_show_where_they_are():
+    # A member, 2026-12-26: see the ears in Home Assistant, not only move them.
+    _entry, added = _setup(
+        sensor, {A: _rabbit(ears={"left": 10, "right": 3, "at": 1798290000})}
+    )
+    by = {e.unique_id: e for e in added}
+    assert by[f"{A}_ear_left"].native_value == 10
+    assert by[f"{A}_ear_right"].native_value == 3
+    assert by[f"{A}_ear_left"].extra_state_attributes == {
+        "moved_at": "2026-12-26T13:00:00+00:00"
+    }
+
+
+def test_ears_never_moved_are_unknown():
+    _entry, added = _setup(sensor, {A: _rabbit(ears=None)})
+    by = {e.unique_id: e for e in added}
+    assert by[f"{A}_ear_left"].native_value is None
+    assert by[f"{A}_ear_right"].extra_state_attributes == {"moved_at": None}
