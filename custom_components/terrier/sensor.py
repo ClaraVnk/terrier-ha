@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Any
 
 from homeassistant.components.sensor import (
@@ -35,6 +36,11 @@ class TerrierSensor(SensorEntityDescription):
 
 def _diag(rabbit: dict, key: str) -> Any:
     return (rabbit.get("diagnostics") or {}).get(key)
+
+
+def _ears_at(rabbit: dict) -> str | None:
+    at = (rabbit.get("ears") or {}).get("at")
+    return datetime.fromtimestamp(at, tz=UTC).isoformat() if at else None
 
 
 SENSORS: tuple[TerrierSensor, ...] = (
@@ -101,6 +107,24 @@ SENSORS: tuple[TerrierSensor, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         value=lambda r: (r.get("mood") or {}).get("mood"),
         attrs=lambda r: {"band": (r.get("mood") or {}).get("band")},
+    ),
+    # Where the ears are, as the Terrier last knew it: moved from the site,
+    # the apps, this integration, or turned by hand (a member, 2026-12-26:
+    # "faire remonter les oreilles"). 0 upright, 10 flat; unknown until the
+    # ears first move. Polled, so a hand on an ear shows within one poll.
+    TerrierSensor(
+        key="ear_left",
+        translation_key="ear_left",
+        state_class=SensorStateClass.MEASUREMENT,
+        value=lambda r: (r.get("ears") or {}).get("left"),
+        attrs=lambda r: {"moved_at": _ears_at(r)},
+    ),
+    TerrierSensor(
+        key="ear_right",
+        translation_key="ear_right",
+        state_class=SensorStateClass.MEASUREMENT,
+        value=lambda r: (r.get("ears") or {}).get("right"),
+        attrs=lambda r: {"moved_at": _ears_at(r)},
     ),
     TerrierSensor(
         key="counter",

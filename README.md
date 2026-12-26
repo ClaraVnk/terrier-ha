@@ -87,6 +87,8 @@ This integration is how Home Assistant talks to it.
 - 💡 **The belly as a light** — on, off, colour, brightness
 - 🔴 **The nose, the ears and a counter** you can point at anything: parcels
   in transit, open tickets, days until the holidays
+- 👂 **Where the ears are** — a left and a right sensor (0 upright, 10 flat),
+  whoever moved them: an automation, the app, or a hand
 - 😴 **Sleep as a switch** — real hardware sleep, not a software mute
 - ⏰ **Its whole schedule as entities** — morning weather, alarm, hourly
   chime, night mode, nightlight, daily podcast
