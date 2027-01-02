@@ -20,7 +20,7 @@ from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import TerrierAuthError, TerrierClient, TerrierError
-from .const import DEFAULT_SCAN_INTERVAL, DOMAIN, SLOW_INTERVAL
+from .const import DEFAULT_SCAN_INTERVAL, DOMAIN, OUTAGE_GRACE, SLOW_INTERVAL
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -49,6 +49,9 @@ class TerrierCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
         # install button on update.py's entities. None until known.
         self.acts: list[str] | None = None
         self._slow_at: dict[str, float] = {}
+        # When the warren stopped answering, on the monotonic clock; None
+        # while it answers (OUTAGE_GRACE).
+        self._down_since: float | None = None
 
     def _slow_due(self, mac: str, config: dict[str, Any], now: float) -> bool:
         if mac not in self._slow_at:
@@ -98,7 +101,17 @@ class TerrierCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
         except TerrierAuthError as err:
             raise ConfigEntryAuthFailed(str(err)) from err
         except TerrierError as err:
+            # A short outage (a site deploy) keeps the last state: otherwise
+            # every entity goes unavailable and back, and state triggers fire
+            # on nothing (bvv, 2027-01-02). Past OUTAGE_GRACE, unavailable.
+            now = time.monotonic()
+            if self._down_since is None:
+                self._down_since = now
+            if self.data and now - self._down_since < OUTAGE_GRACE.total_seconds():
+                _LOGGER.debug("warren not answering, keeping the last state: %s", err)
+                return self.data
             raise UpdateFailed(str(err)) from err
+        self._down_since = None
 
         if self.acts is None:
             try:
