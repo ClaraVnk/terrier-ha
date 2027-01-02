@@ -24,6 +24,11 @@ DEFAULT_BRAIN_CAP = 30
 # summary and one the waiting mail with every voice message in it as
 # base64 — 200 KB per message, twice a minute, for a count.
 DEFAULT_SCAN_INTERVAL = timedelta(seconds=30)
+# How long a warren that does not answer keeps its rabbits' last state before
+# they go unavailable. A site deploy takes the API away for half a minute;
+# every entity went unavailable and back, and an automation on an ear fired
+# with no ear touched (bvv, Discord, 2027-01-02 14:11:21).
+OUTAGE_GRACE = timedelta(minutes=2)
 SLOW_INTERVAL = timedelta(minutes=5)
 
 MANUFACTURER = "Violet"

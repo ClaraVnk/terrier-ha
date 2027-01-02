@@ -34,6 +34,8 @@ class FakeClient:
 
     async def rabbits(self):
         self.calls.append(("rabbits", ""))
+        if getattr(self, "down", False):
+            raise api.TerrierError("/api/rabbits: timed out")
         return [
             {
                 "mac": m,
@@ -185,3 +187,56 @@ def test_what_the_token_may_do_is_asked_once():
     _poll(c)
     assert c.acts == ["read"]
     assert ("firmware", A) in client.calls
+
+
+# --- a site deploy (bvv, Discord, 2027-01-02 14:11:21) -----------------------
+def _at(monkeypatch, t):
+    monkeypatch.setattr(coordinator, "time", SimpleNamespace(monotonic=lambda: t))
+
+
+def test_a_short_outage_keeps_the_last_state(monkeypatch):
+    client = FakeClient()
+    c = _coordinator(client)
+    _at(monkeypatch, 1000.0)
+    before = _poll(c)
+    client.down = True
+    _at(monkeypatch, 1030.0)
+    assert _poll(c) is before
+    _at(monkeypatch, 1030.0 + const.OUTAGE_GRACE.total_seconds() - 1)
+    assert _poll(c) is before
+
+
+def test_a_long_outage_makes_them_unavailable(monkeypatch):
+    client = FakeClient()
+    c = _coordinator(client)
+    _at(monkeypatch, 1000.0)
+    _poll(c)
+    client.down = True
+    _at(monkeypatch, 1030.0)
+    _poll(c)
+    _at(monkeypatch, 1030.0 + const.OUTAGE_GRACE.total_seconds())
+    with pytest.raises(hastub.UpdateFailed):
+        _poll(c)
+
+
+def test_the_grace_starts_again_after_the_warren_answers(monkeypatch):
+    client = FakeClient()
+    c = _coordinator(client)
+    _at(monkeypatch, 1000.0)
+    _poll(c)
+    client.down = True
+    _at(monkeypatch, 1030.0)
+    _poll(c)
+    client.down = False
+    _at(monkeypatch, 1060.0)
+    _poll(c)
+    client.down = True
+    _at(monkeypatch, 1060.0 + const.OUTAGE_GRACE.total_seconds())
+    assert _poll(c)  # a new outage, counted from its own start
+
+
+def test_no_state_yet_is_unavailable_at_once():
+    client = FakeClient()
+    client.down = True
+    with pytest.raises(hastub.UpdateFailed):
+        _poll(_coordinator(client))
